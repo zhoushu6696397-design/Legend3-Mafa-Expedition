@@ -15,7 +15,7 @@ var boss_spawned := false
 var move_vector := Vector2.ZERO
 var touch_id := -1
 var message := "选择职业开始玛法远征"
-var joystick_center := Vector2(115, 590)
+var joystick_center := Vector2(350, 640)
 var joystick_pos := joystick_center
 
 func _ready():
@@ -88,31 +88,63 @@ func spawn_monster(boss: bool):
     monsters.append({"pos":p, "hp":180 if boss else 60, "boss":boss, "cooldown":1.0})
 
 func _draw():
-    draw_rect(Rect2(0, 0, 1280, 720), Color("#263b2d"))
+    draw_rect(Rect2(0, 0, 1280, 720), Color("#18251e"))
+    draw_rect(Rect2(0, 0, 1280, 560), Color("#263b2d"))
     for x in range(0, 1280, 64):
-        for y in range(80, 720, 64):
-            draw_rect(Rect2(x, y, 62, 62), Color("#2c4935"), false, 1.0)
-    draw_rect(Rect2(0, 0, 1280, 78), Color("#151b24"))
-    draw_string(ThemeDB.fallback_font, Vector2(25, 32), "玛法远征  |  %s  Lv.%d  HP:%d  EXP:%d  金币:%d  击杀:%d" % [hero_class, level, hp, xp, gold, kills], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color.WHITE)
-    draw_string(ThemeDB.fallback_font, Vector2(25, 62), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#f6d27a"))
+        for y in range(0, 560, 64):
+            var alternate = int(x / 64 + y / 64) % 2 == 0
+            draw_rect(Rect2(x, y, 62, 62), Color("#34543a") if alternate else Color("#2d4934"))
+    draw_rect(Rect2(0, 250, 1280, 72), Color("#66563b"))
+    draw_rect(Rect2(0, 258, 1280, 56), Color("#786344"))
+    for x in range(30, 1280, 150):
+        var tree_y = 115 + (int(x / 150) % 3) * 45
+        draw_circle(Vector2(x, tree_y), 24, Color("#203b2a"))
+        draw_circle(Vector2(x - 7, tree_y - 7), 15, Color("#416a3d"))
+    draw_rect(Rect2(0, 0, 1280, 48), Color(0.06, 0.07, 0.08, 0.82))
+    draw_string(ThemeDB.fallback_font, Vector2(18, 30), "玛法大陆", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#e6d4a6"))
+    draw_string(ThemeDB.fallback_font, Vector2(1110, 30), "安全区外", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#d9c28c"))
     if hero_class == "":
-        draw_string(ThemeDB.fallback_font, Vector2(470, 235), "选择你的职业", HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color.WHITE)
-        draw_button(Rect2(280, 300, 200, 90), "战士")
-        draw_button(Rect2(540, 300, 200, 90), "法师")
-        draw_button(Rect2(800, 300, 200, 90), "道士")
+        draw_rect(Rect2(350, 150, 580, 270), Color(0.04, 0.05, 0.05, 0.92))
+        draw_string(ThemeDB.fallback_font, Vector2(500, 220), "选择你的职业", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#f1dfb5"))
+        draw_button(Rect2(390, 270, 145, 82), "战士")
+        draw_button(Rect2(568, 270, 145, 82), "法师")
+        draw_button(Rect2(746, 270, 145, 82), "道士")
         return
-    draw_circle(hero_pos, 23, Color("#e8d18b"))
-    draw_circle(hero_pos + Vector2(0, -28), 11, Color("#f2c9a0"))
-    draw_string(ThemeDB.fallback_font, hero_pos + Vector2(-25, 48), hero_class, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+    draw_circle(hero_pos, 18, Color("#d7bd83"))
+    draw_circle(hero_pos + Vector2(0, -22), 9, Color("#f0c9a0"))
+    draw_string(ThemeDB.fallback_font, hero_pos + Vector2(-22, 39), hero_class, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
     for m in monsters:
-        draw_circle(m.pos, 28 if m.boss else 17, Color("#a22e38") if m.boss else Color("#6c9a54"))
-        draw_string(ThemeDB.fallback_font, m.pos + Vector2(-30, -25), "赤月魔王" if m.boss else "怪物", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
-        draw_rect(Rect2(m.pos.x-22, m.pos.y+22, 44, 5), Color("#552222"))
-        draw_rect(Rect2(m.pos.x-22, m.pos.y+22, 44.0 * float(m.hp) / (180.0 if m.boss else 60.0), 5), Color("#e34b4b"))
-    draw_circle(joystick_center, 62, Color(0.1,0.1,0.1,0.45))
-    draw_circle(joystick_pos, 27, Color(0.8,0.8,0.8,0.65))
-    draw_button(Rect2(1080, 555, 150, 85), "技能")
-    draw_button(Rect2(1080, 650, 150, 55), "药水")
+        draw_circle(m.pos, 25 if m.boss else 15, Color("#922c36") if m.boss else Color("#71934d"))
+        draw_circle(m.pos + Vector2(-4, -5), 6, Color("#c4b08a"))
+        draw_string(ThemeDB.fallback_font, m.pos + Vector2(-30, -29), "赤月魔王" if m.boss else "怪物", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+        draw_rect(Rect2(m.pos.x-20, m.pos.y+20, 40, 4), Color("#401b1b"))
+        draw_rect(Rect2(m.pos.x-20, m.pos.y+20, 40.0 * clamp(float(m.hp) / (180.0 if m.boss else 60.0), 0.0, 1.0), 4), Color("#df4545"))
+    # 经典风格底部HUD：生命球、魔法球、聊天状态栏和右侧快捷操作
+    draw_rect(Rect2(0, 560, 1280, 160), Color("#171411"))
+    draw_rect(Rect2(0, 560, 1280, 5), Color("#8d7047"))
+    draw_orb(Vector2(88, 640), 66, Color("#8d171c"), Color("#e34a42"), float(hp) / 100.0)
+    draw_orb(Vector2(230, 640), 66, Color("#123d83"), Color("#398fe0"), 0.82)
+    draw_string(ThemeDB.fallback_font, Vector2(49, 645), "%d" % hp, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(194, 645), "MP", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+    draw_circle(joystick_center, 48, Color(0.55, 0.48, 0.36, 0.34))
+    draw_circle(joystick_pos, 21, Color(0.83, 0.77, 0.62, 0.72))
+    draw_rect(Rect2(430, 575, 455, 130), Color("#090b0d"))
+    draw_rect(Rect2(430, 575, 455, 130), Color("#806744"), false, 2)
+    draw_string(ThemeDB.fallback_font, Vector2(448, 600), "系统消息 | %s" % message, HORIZONTAL_ALIGNMENT_LEFT, 410, 15, Color("#e2d19d"))
+    draw_string(ThemeDB.fallback_font, Vector2(448, 631), "%s Lv.%d EXP:%d 金币:%d" % [hero_class, level, xp, gold], HORIZONTAL_ALIGNMENT_LEFT, 410, 15, Color("#d8d1c0"))
+    draw_string(ThemeDB.fallback_font, Vector2(448, 680), "击杀：%d" % kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#b9b3a5"))
+    draw_button(Rect2(1000, 590, 82, 82), "技能")
+    draw_button(Rect2(1100, 590, 82, 82), "攻击")
+    draw_button(Rect2(1190, 590, 78, 82), "药水")
+
+func draw_orb(center: Vector2, radius: float, dark: Color, bright: Color, fill_ratio: float):
+    draw_circle(center, radius + 5, Color("#b49a68"))
+    draw_circle(center, radius, Color("#08090b"))
+    var filled_height = radius * 2.0 * clamp(fill_ratio, 0.0, 1.0)
+    var fill_rect = Rect2(center.x - radius + 4, center.y + radius - filled_height, (radius - 4) * 2, filled_height)
+    draw_rect(fill_rect, dark)
+    draw_arc(center, radius - 5, 0.0, TAU, 64, bright, 4.0)
+    draw_arc(center + Vector2(-8, -8), radius * 0.62, 3.5, 5.5, 32, bright, 2.0)
 
 func draw_button(r: Rect2, label: String):
     draw_rect(r, Color("#7b512b"), true)
@@ -123,16 +155,16 @@ func _input(event):
     if event is InputEventScreenTouch:
         if event.pressed:
             if hero_class == "":
-                if Rect2(280,300,200,90).has_point(event.position): choose_class("战士")
-                elif Rect2(540,300,200,90).has_point(event.position): choose_class("法师")
-                elif Rect2(800,300,200,90).has_point(event.position): choose_class("道士")
+                if Rect2(390,270,145,82).has_point(event.position): choose_class("战士")
+                elif Rect2(568,270,145,82).has_point(event.position): choose_class("法师")
+                elif Rect2(746,270,145,82).has_point(event.position): choose_class("道士")
             elif event.position.distance_to(joystick_center) < 100:
                 touch_id = event.index
                 update_joystick(event.position)
-            elif Rect2(1080,650,150,55).has_point(event.position):
+            elif Rect2(1190,590,78,82).has_point(event.position):
                 hp = min(100, hp + 35)
                 message = "使用了生命药水"
-            elif Rect2(1080,555,150,85).has_point(event.position):
+            elif Rect2(1000,590,82,82).has_point(event.position):
                 for i in range(monsters.size()):
                     if hero_pos.distance_to(monsters[i].pos) < 300:
                         monsters[i].hp -= 65
